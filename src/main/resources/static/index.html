@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Employee</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .card { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.12); width: 100%; max-width: 420px; }
+    h1 { margin-bottom: 1.5rem; font-size: 1.4rem; color: #333; }
+    label { display: block; margin-bottom: .25rem; font-size: .875rem; color: #555; }
+    input { width: 100%; padding: .6rem .75rem; margin-bottom: 1rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+    input:focus { outline: none; border-color: #4f86f7; box-shadow: 0 0 0 2px rgba(79,134,247,.2); }
+    button { width: 100%; padding: .75rem; background: #4f86f7; color: #fff; border: none; border-radius: 4px; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #3a6fd8; }
+    #message { margin-top: 1rem; padding: .75rem; border-radius: 4px; display: none; font-size: .9rem; }
+    #message.success { background: #d4edda; color: #155724; display: block; }
+    #message.error   { background: #f8d7da; color: #721c24; display: block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Add Employee</h1>
+    <form id="employeeForm">
+      <label for="name">Name</label>
+      <input type="text" id="name" placeholder="Full name" required />
+
+      <label for="employeeId">Employee ID</label>
+      <input type="text" id="employeeId" placeholder="e.g. EMP-001" required />
+
+      <label for="age">Age</label>
+      <input type="number" id="age" placeholder="Age" min="18" max="100" required />
+
+      <label for="department">Department</label>
+      <input type="text" id="department" placeholder="e.g. Engineering" required />
+
+      <label for="salary">Salary</label>
+      <input type="number" id="salary" placeholder="Annual salary" min="0" step="0.01" required />
+
+      <button type="submit">Submit</button>
+    </form>
+    <div id="message"></div>
+  </div>
+
+  <script>
+    document.getElementById('employeeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('message');
+      msg.className = '';
+      msg.style.display = 'none';
+
+      const payload = {
+        name:       document.getElementById('name').value.trim(),
+        employeeId: document.getElementById('employeeId').value.trim(),
+        age:        parseInt(document.getElementById('age').value, 10),
+        department: document.getElementById('department').value.trim(),
+        salary:     parseFloat(document.getElementById('salary').value),
+      };
+
+      try {
+        const res = await fetch('/api/employees', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          msg.textContent = `Employee saved (ID: ${data.id}).`;
+          msg.className = 'success';
+          e.target.reset();
+        } else {
+          const text = await res.text();
+          msg.textContent = `Error ${res.status}: ${text}`;
+          msg.className = 'error';
+        }
+      } catch (err) {
+        msg.textContent = `Request failed: ${err.message}`;
+        msg.className = 'error';
+      }
+    });
+  </script>
+</body>
+</html>
